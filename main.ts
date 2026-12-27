@@ -56,10 +56,14 @@ function mirrorTree(fromDir: string, toDir: string): void {
 }
 
 // Start from a clean output directory so a stale file from an earlier run
-// can never leak into this one.
+// can never leak into this one. Only the entries inside the directory are
+// removed: the directory itself is a mount point in the grader and cannot
+// be removed, renamed or recreated by this program.
 function prepareOutput(outDir: string): void {
-  rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
+  for (const name of readdirSync(outDir).sort()) {
+    rmSync(join(outDir, name), { recursive: true, force: true });
+  }
 }
 
 // A dossier refusal, printed one line per fact: what was refused and the
